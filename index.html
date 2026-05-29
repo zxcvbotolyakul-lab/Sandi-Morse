@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sandi Morse</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#0f172a,#111827,#1e293b);
+    color:white;
+    min-height:100vh;
+    overflow-x:hidden;
+}
+
+/* LOADING */
+#loading{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:#020617;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    z-index:9999;
+}
+
+.loader{
+    width:80px;
+    height:80px;
+    border:8px solid #1e293b;
+    border-top:8px solid #38bdf8;
+    border-radius:50%;
+    animation:spin 1s linear infinite;
+    margin-bottom:20px;
+}
+
+@keyframes spin{
+    100%{
+        transform:rotate(360deg);
+    }
+}
+
+/* LOGIN */
+#loginBox{
+    position:fixed;
+    width:100%;
+    height:100%;
+    background:#020617;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:999;
+}
+
+.login-card{
+    width:90%;
+    max-width:400px;
+    background:rgba(255,255,255,0.05);
+    backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,0.1);
+    padding:30px;
+    border-radius:20px;
+    text-align:center;
+    box-shadow:0 0 30px rgba(0,0,0,0.5);
+}
+
+.login-card h1{
+    margin-bottom:10px;
+    font-size:35px;
+    color:#38bdf8;
+}
+
+.login-card p{
+    margin-bottom:20px;
+    color:#cbd5e1;
+}
+
+.login-card input{
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:12px;
+    outline:none;
+    background:#0f172a;
+    color:white;
+    margin-bottom:15px;
+    font-size:16px;
+}
+
+.login-card button{
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:12px;
+    background:#38bdf8;
+    color:black;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+    font-size:16px;
+}
+
+.login-card button:hover{
+    background:#0ea5e9;
+    transform:scale(1.03);
+}
+
+/* MAIN */
+.container{
+    max-width:1000px;
+    margin:auto;
+    padding:20px;
+    display:none;
+}
+
+.title{
+    text-align:center;
+    margin-bottom:30px;
+}
+
+.title h1{
+    font-size:50px;
+    color:#38bdf8;
+}
+
+.title p{
+    color:#cbd5e1;
+}
+
+/* MORSE TABLE */
+.table-box{
+    background:rgba(255,255,255,0.05);
+    padding:20px;
+    border-radius:20px;
+    margin-bottom:25px;
+    box-shadow:0 0 20px rgba(0,0,0,0.3);
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+    gap:10px;
+}
+
+.item{
+    background:#0f172a;
+    padding:12px;
+    border-radius:12px;
+    text-align:center;
+    transition:0.3s;
+}
+
+.item:hover{
+    transform:translateY(-5px);
+    background:#1e293b;
+}
+
+/* CARD */
+.card{
+    background:rgba(255,255,255,0.05);
+    padding:25px;
+    border-radius:20px;
+    margin-bottom:25px;
+    box-shadow:0 0 20px rgba(0,0,0,0.3);
+}
+
+.card h2{
+    margin-bottom:15px;
+    color:#38bdf8;
+}
+
+textarea{
+    width:100%;
+    height:120px;
+    padding:15px;
+    border:none;
+    border-radius:15px;
+    resize:none;
+    outline:none;
+    background:#0f172a;
+    color:white;
+    font-size:16px;
+    margin-bottom:15px;
+}
+
+button{
+    padding:14px 20px;
+    border:none;
+    border-radius:12px;
+    background:#38bdf8;
+    color:black;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+    margin-right:10px;
+}
+
+button:hover{
+    background:#0ea5e9;
+    transform:scale(1.03);
+}
+
+.output{
+    margin-top:20px;
+    background:#020617;
+    padding:15px;
+    border-radius:12px;
+    min-height:70px;
+    word-wrap:break-word;
+    border:1px solid rgba(255,255,255,0.1);
+}
+
+.copy-btn{
+    margin-top:10px;
+}
+
+.footer{
+    text-align:center;
+    margin-top:30px;
+    color:#94a3b8;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOADING -->
+<div id="loading">
+    <div class="loader"></div>
+    <h2>Sedang di proses...</h2>
+</div>
+
+<!-- LOGIN -->
+<div id="loginBox">
+    <div class="login-card">
+        <h1>Sandi Morse</h1>
+        <p>Masukkan kode untuk masuk</p>
+
+        <input type="password" id="kode" placeholder="Masukkan kode">
+
+        <button onclick="login()">Masuk</button>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="container" id="main">
+
+    <div class="title">
+        <h1>SANDI MORSE</h1>
+        <p>Website modern pembuat dan penerjemah sandi morse</p>
+    </div>
+
+    <!-- TABEL -->
+    <div class="table-box">
+        <h2 style="margin-bottom:15px;color:#38bdf8;">
+            A - Z Sandi Morse
+        </h2>
+
+        <div class="grid" id="morseGrid"></div>
+    </div>
+
+    <!-- ENCODE -->
+    <div class="card">
+        <h2>Buat Sandi Morse</h2>
+
+        <textarea id="textInput"
+        placeholder="Masukkan teks..."></textarea>
+
+        <button onclick="encodeMorse()">Bikin</button>
+
+        <div class="output" id="morseOutput"></div>
+
+        <button class="copy-btn"
+        onclick="copyMorse()">DNA</button>
+    </div>
+
+    <!-- DECODE -->
+    <div class="card">
+        <h2>Translate Sandi Morse</h2>
+
+        <textarea id="morseInput"
+        placeholder="Masukkan sandi morse..."></textarea>
+
+        <button onclick="decodeMorse()">Translate</button>
+
+        <div class="output" id="textOutput"></div>
+    </div>
+
+    <div class="footer">
+        © 2026 Sandi Morse
+    </div>
+
+</div>
+
+<script>
+
+const morse = {
+A:".-", B:"-...", C:"-.-.", D:"-..",
+E:".", F:"..-.", G:"--.", H:"....",
+I:"..", J:".---", K:"-.-", L:".-..",
+M:"--", N:"-.", O:"---", P:".--.",
+Q:"--.-", R:".-.", S:"...", T:"-",
+U:"..-", V:"...-", W:".--", X:"-..-",
+Y:"-.--", Z:"--..",
+1:".----", 2:"..---", 3:"...--",
+4:"....-", 5:".....", 6:"-....",
+7:"--...", 8:"---..", 9:"----.",
+0:"-----"
+};
+
+const reverse = {};
+for(let key in morse){
+    reverse[morse[key]] = key;
+}
+
+setTimeout(()=>{
+    document.getElementById("loading").style.display="none";
+},2500);
+
+function login(){
+    const kode = document.getElementById("kode").value;
+
+    if(kode === "sandi Morse"){
+        document.getElementById("loginBox").style.display="none";
+        document.getElementById("main").style.display="block";
+    }else{
+        alert("Kode salah!");
+    }
+}
+
+/* tampilkan tabel */
+const grid = document.getElementById("morseGrid");
+
+for(let key in morse){
+    grid.innerHTML += `
+    <div class="item">
+        <h3>${key}</h3>
+        <p>${morse[key]}</p>
+    </div>
+    `;
+}
+
+/* encode */
+function encodeMorse(){
+    const text = document
+    .getElementById("textInput")
+    .value.toUpperCase();
+
+    let result = "";
+
+    for(let char of text){
+        if(char === " "){
+            result += " / ";
+        }else{
+            result += (morse[char] || char) + " ";
+        }
+    }
+
+    document.getElementById("morseOutput")
+    .innerText = result;
+}
+
+/* decode */
+function decodeMorse(){
+    const text = document
+    .getElementById("morseInput")
+    .value;
+
+    const words = text.split(" / ");
+    let finalText = "";
+
+    words.forEach(word=>{
+        const chars = word.split(" ");
+        chars.forEach(code=>{
+            finalText += reverse[code] || "";
+        });
+        finalText += " ";
+    });
+
+    document.getElementById("textOutput")
+    .innerText = finalText;
+}
+
+/* copy */
+function copyMorse(){
+    const text = document
+    .getElementById("morseOutput")
+    .innerText;
+
+    navigator.clipboard.writeText(text);
+
+    alert("Berhasil disalin!");
+}
+
+</script>
+
+</body>
+</html>
